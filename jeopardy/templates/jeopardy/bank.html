@@ -1,0 +1,70 @@
+{% extends "jeopardy/base.html" %}{% load static %}
+{% block title %}Question bank · Writzmas Jeopardy{% endblock %}
+{% block content %}{% csrf_token %}
+<div class="page">
+  <div class="phead">
+    <div>
+      <h2>Question bank</h2>
+      <div class="summary">{{ board_count }} board questions in {{ category_count }} categories · {{ final_count }} Final Jeopardy</div>
+    </div>
+    <span class="acts">
+      <a class="btn final" href="{% url 'admin:jeopardy_question_add' %}">+ Add a question</a>
+      <a class="btn ghost" href="{% url 'game' %}">Back to game</a>
+    </span>
+  </div>
+  <p class="summary">Each new game puts every <b>Next game</b> question on the board, then new questions with video, then new ones,
+    then <b>Last year</b> questions only if needed. Opening a square marks it <b>Used</b> unless the game is in Practice.</p>
+
+  <div class="panel">
+    <h3>Family link <small>anyone with this link can send in a question; nothing goes in the game until you add it</small></h3>
+    <div class="copy"><input id="submit-url" value="{{ submit_url }}" readonly><button class="btn ghost" data-act="copy">Copy link</button></div>
+  </div>
+
+  <div class="panel gold">
+    <h3>From the family <small>{% if submissions %}{{ submissions|length }} waiting · preview, then add to the bank or delete{% else %}nothing new yet{% endif %}</small></h3>
+    {% for s in submissions %}
+      <div class="qrow">
+        {% with th=s.media.all|first %}{% if th and th.kind != "video" %}<img class="th" src="{{ th.file.url }}" alt="">{% elif th %}<span class="th none">▶ video</span>{% else %}<span class="th none">no photo</span>{% endif %}{% endwith %}
+        <span class="v">{% if s.is_final %}Final{% elif s.value %}${{ s.value }}{% else %}Any{% endif %}</span>
+        <span><div class="q">{{ s.question }}</div><div class="a">{{ s.answer }} · <b>{{ s.category }}</b> · from {{ s.submitter }}</div></span>
+        <span class="acts">
+          <button class="mini" data-pv="s{{ s.id }}">Preview</button>
+          <button class="mini" data-sub="{{ s.id }}" data-do="approve">Add to bank</button>
+          <button class="mini danger" data-sub="{{ s.id }}" data-do="delete">Delete</button>
+        </span>
+      </div>
+    {% endfor %}
+  </div>
+
+  <div class="phead" style="margin-top:22px">
+    <span class="summary">{{ used_count }} used</span>
+    {% if used_count %}<button class="mini" data-act="reset-used">Reset all used</button>{% endif %}
+  </div>
+
+  {% for g in groups %}
+    <h3>{{ g.name }} <small>{{ g.unused }} of {{ g.questions|length }} unused{% if not g.final and g.unused < 5 %} · needs 5 unused to fill a column{% endif %}</small></h3>
+    {% for q in g.questions %}
+      <div class="qrow{% if q.used %} used{% endif %}{% if q.next_game and not q.used %} must{% endif %}">
+        {% with th=q.media.all|first %}{% if th and th.kind != "video" %}<img class="th" src="{{ th.file.url }}" alt="" loading="lazy">{% elif th %}<span class="th none">▶ video</span>{% else %}<span class="th none">no photo</span>{% endif %}{% endwith %}
+        <span class="v">{% if q.is_final %}{{ q.category }}{% elif q.value %}${{ q.value }}{% else %}Any{% endif %}</span>
+        <span><div class="q">{{ q.question }}</div><div class="a">{{ q.answer }}{% if q.has_video %} · ▶ video{% endif %}{% if q.source %} · from {{ q.source }}{% endif %}</div></span>
+        <span class="acts">
+          <label class="chk"><input type="checkbox" data-q="{{ q.id }}" data-field="next_game" {% if q.next_game %}checked{% endif %}> Next game</label>
+          <label class="chk"><input type="checkbox" data-q="{{ q.id }}" data-field="last_year" {% if q.last_year %}checked{% endif %}> Last year</label>
+          <label class="chk"><input type="checkbox" data-q="{{ q.id }}" data-field="used" {% if q.used %}checked{% endif %}> Used</label>
+          <button class="mini" data-pv="{{ q.id }}">Preview</button>
+          <a class="mini" href="{% url 'admin:jeopardy_question_change' q.id %}">Edit</a>
+        </span>
+      </div>
+    {% endfor %}
+  {% empty %}
+    <p class="summary">No questions yet. Use <b>Add a question</b>, or run <code>python manage.py import_bank</code>.</p>
+  {% endfor %}
+</div>
+<div class="over clue" id="clue" hidden></div>
+{{ clues|json_script:"clues" }}
+{% endblock %}
+{% block scripts %}
+<script src="{% static 'jeopardy/clue.js' %}"></script>
+<script src="{% static 'jeopardy/bank.js' %}"></script>
+{% endblock %}

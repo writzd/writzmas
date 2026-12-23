@@ -1,0 +1,16 @@
+# /etc/systemd/system/writzmas.service
+[Unit]
+Description=Writzmas Jeopardy (gunicorn)
+After=network.target
+
+[Service]
+User=writzmas
+Group=www-data
+WorkingDirectory=/srv/writzmas
+EnvironmentFile=/srv/writzmas/.env
+ExecStart=/srv/writzmas/.venv/bin/gunicorn config.wsgi:application --bind unix:/run/writzmas/gunicorn.sock --workers 3 --timeout 120
+RuntimeDirectory=writzmas
+Restart=on-failure
+
+[Install]
+WantedBy=multi-user.target

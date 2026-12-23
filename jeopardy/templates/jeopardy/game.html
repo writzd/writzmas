@@ -1,0 +1,17 @@
+{% extends "jeopardy/base.html" %}{% load static %}
+{% block bodyclass %}game{% endblock %}
+{% block content %}{% csrf_token %}
+<div class="app">
+  <header>
+    <h1>Writzmas Jeopardy</h1>
+    <div class="hbtns" id="hbtns"></div>
+  </header>
+  <div class="board" id="board" aria-label="Jeopardy board"></div>
+  <div class="scores" id="scores"></div>
+</div>
+<div class="over clue" id="clue" hidden></div>
+{% endblock %}
+{% block scripts %}
+<script src="{% static 'jeopardy/clue.js' %}"></script>
+<script src="{% static 'jeopardy/game.js' %}"></script>
+{% endblock %}

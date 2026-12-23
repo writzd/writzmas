@@ -1,0 +1,31 @@
+{% extends "jeopardy/base.html" %}
+{% block title %}Add a question · Writzmas Jeopardy{% endblock %}
+{% block content %}
+<div class="page" style="max-width:760px">
+  <h2>Add a Writzmas Jeopardy question</h2>
+  <p class="summary" style="font-size:17px">Pick a category, write the question and answer, and add a photo or video if you have one.
+    Only the host sees what you send, so don't tell anyone the answer!</p>
+
+  {% if sent %}<p class="thanks">Got it, thanks! Send another one below if you like.</p>{% endif %}
+
+  <form class="sub panel" method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+    {{ form.non_field_errors }}
+    <label>{{ form.submitter.label }}{{ form.submitter.errors }}<input type="text" name="submitter" value="{{ form.submitter.value|default:'' }}" required maxlength="80"></label>
+    <label class="inline">{{ form.is_final }} Final Jeopardy question</label>
+    <div class="row2">
+      <label>Category{{ form.category.errors }}{{ form.category }}</label>
+      <label>Value{{ form.value }}</label>
+    </div>
+    <datalist id="catlist">{% for c in categories %}<option value="{{ c }}">{% endfor %}</datalist>
+    <label>Question{{ form.question.errors }}{{ form.question }}</label>
+    <label>Answer{{ form.answer.errors }}{{ form.answer }}</label>
+    <label>{{ form.q_photos.label }}{{ form.q_photos.errors }}{{ form.q_photos }}</label>
+    <label>{{ form.a_photos.label }}{{ form.a_photos.errors }}{{ form.a_photos }}</label>
+    <label>{{ form.videos.label }}{{ form.videos.errors }}{{ form.videos }}</label>
+    <p class="summary">Photos up to {{ max_photo }} MB, videos up to {{ max_video }} MB. Videos from an iPhone play best if the camera is set to
+      "Most Compatible" (Settings › Camera › Formats).</p>
+    <div><button class="btn final" type="submit">Send it</button></div>
+  </form>
+</div>
+{% endblock %}
