@@ -195,7 +195,7 @@ def api_toggle(request, pk):
 @require_POST
 def api_reset_used(request):
     n = Question.objects.filter(used=True).update(used=False, used_at=None)
-    return JsonResponse({"ok": True, "reset": n})
+    return JsonResponse({"ok": True, "reset": n})  # year_played is preserved for history
 
 
 @staff_member_required

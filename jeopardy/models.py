@@ -34,6 +34,7 @@ class Question(models.Model):
 
     used = models.BooleanField(default=False, help_text="Played already; skipped when dealing.")
     used_at = models.DateTimeField(null=True, blank=True)
+    year_played = models.CharField(max_length=100, blank=True, default="", help_text="Comma-separated list of years played (e.g., 2024,2025).")
     next_game = models.BooleanField(default=False, help_text="Always put this on the next board.")
     last_year = models.BooleanField(default=False, help_text="Only used when there aren't enough new questions.")
     source = models.CharField(max_length=120, blank=True, help_text="Who sent it in, if it came from the family link.")
@@ -50,7 +51,13 @@ class Question(models.Model):
     def mark_used(self, used=True):
         self.used = used
         self.used_at = timezone.now() if used else None
-        self.save(update_fields=["used", "used_at", "updated"])
+        if used:
+            current_year = str(timezone.now().year)
+            years = set(self.year_played.split(",")) if self.year_played else set()
+            years.discard("")
+            years.add(current_year)
+            self.year_played = ",".join(sorted(years))
+        self.save(update_fields=["used", "used_at", "year_played", "updated"])
 
     def media_urls(self, kind):
         return [m.file.url for m in self.media.all() if m.kind == kind]
